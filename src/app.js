@@ -2,9 +2,25 @@
 const $ = s => document.querySelector(s), app = $('#app');
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEY = 'ring-journey-1';
-let st = { gems: 0, total: 0, stars: {}, own: [], pos: {}, best: 0, exam: 0, name: '', mute: false, miss: {} };
-try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const FRESH = () => ({ gems: 0, total: 0, stars: {}, own: [], pos: {}, best: 0, exam: 0, name: '', mute: false, miss: {} });
+// ממזג שמירה (גם מגרסה ישנה) לתוך מצב תקין, ומתעלם מערכים פגומים
+function mend(o) {
+  const f = FRESH(); if (!o || typeof o != 'object') return f; const n = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0, obj = v => v && typeof v == 'object' && !Array.isArray(v) ? v : {};
+  for (const k of ['gems', 'total', 'best', 'exam']) f[k] = n(o[k]);
+  for (const s of ST) { const v = Math.min(3, n(obj(o.stars)[s.id])); if (v) f.stars[s.id] = v; }
+  f.own = ITEMS.map(i => i[0]).filter(i => Array.isArray(o.own) && o.own.includes(i));
+  for (const i of f.own) { const v = obj(o.pos)[i]; if (Array.isArray(v) && v.length == 2 && v.every(Number.isFinite)) f.pos[i] = v; }
+  for (const [k, v] of Object.entries(obj(o.miss)).slice(0, 200)) if (n(v)) f.miss[k] = n(v);
+  f.name = String(o.name || '').slice(0, 20); f.mute = !!o.mute; return f;
+}
+let st = FRESH(), saved = true;
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+st = mend(read(KEY) || read(KEY + '-copy')); // אם השמירה הראשית נפגמה, חוזרים לעותק
+const save = () => { try { const s = JSON.stringify(st); localStorage.setItem(KEY, s); localStorage.setItem(KEY + '-copy', s); saved = localStorage.getItem(KEY) == s; } catch (e) { saved = false; } };
+save(); try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} // מבקשים מהדפדפן לא למחוק
+// קוד גיבוי: להעברת ההתקדמות לדפדפן או למכשיר אחר
+const pack = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(st))));
+const unpack = c => { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g, '')), x => x.charCodeAt(0)))); if (!o || !Number.isFinite(o.gems) || !o.stars) throw 0; return mend(o); };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -40,10 +56,11 @@ function confetti(n = 40) {
 function addGems(n) { st.gems += n; st.total += n; save(); const g = $('#gems'); if (g) { g.textContent = st.gems; g.parentElement.classList.remove('pop'); void g.offsetWidth; g.parentElement.classList.add('pop'); } }
 const starRow = n => [1, 2, 3].map(i => `<svg class="st ${i <= n ? '' : 'off'}" viewBox="0 0 100 100" aria-hidden="true">${S.star}</svg>`).join('');
 const gemChip = () => `<span class="gems" aria-label="יהלומים">${P('diamond')}<b id="gems">${st.gems}</b></span>`;
+const BULB = P('bulb');
 const X = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>`;
 let clock = 0, gen = 0; // gen: מבטל טיימרים של מסך קודם
 const later = (f, ms) => { const g = gen; setTimeout(() => g == gen && f(), ms); };
-function screen(cls, html) { gen++; hush(); clearInterval(clock); app.className = cls; app.innerHTML = html; scrollTo(0, 0); }
+function screen(cls, html) { gen++; document.querySelector('.sheet')?.remove(); hush(); clearInterval(clock); app.className = cls; app.innerHTML = html; scrollTo(0, 0); }
 
 // ---------- מפה ----------
 const doneCount = () => ST.filter(s => !s.exam && st.stars[s.id]).length, NEED = 6;
@@ -60,13 +77,13 @@ function home() {
     <path d="M-400 138c300-20 380-26 470-4 40 10 90 30 130 76H-400z" fill="#f6d28a"/><g transform="translate(-6 52)"><rect x="14" y="10" width="74" height="86" rx="4" fill="#fff"/><path d="M70 10h18v86H70z" fill="#e6e0f0"/><path d="M10 6h82v8H10z" fill="#ff5a5f"/><g fill="#5cc4e8">${[22, 40, 58].map(x => [22, 40, 58].map(y => `<rect x="${x}" y="${y}" width="10" height="11" rx="2"/>`).join('')).join('')}</g><path d="M42 96V80a8 8 0 0 1 16 0v16z" fill="#8b5530"/></g>
     <g transform="translate(98 74)"><path d="M14 72c-2-28 2-44 8-60" stroke="#8b5530" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 12C8-4-10 4-14 14 0 8 12 10 22 12zM22 12C36-4 54 4 58 14 44 8 32 10 22 12zM22 12C10 14 0 24 0 36c6-12 14-18 22-24zM22 12c14 2 22 12 22 24-6-12-14-18-22-24z" fill="#3f9b3c"/></g>
     <g class="girl" transform="translate(138 74) scale(1.360)">${S.happy}</g><g transform="translate(262 146) scale(.62)"><path d="M36 16V4h28v12" fill="none" stroke="#7c2f3c" stroke-width="7"/><rect x="8" y="16" width="84" height="66" rx="10" fill="#ff5a5f"/><path d="M70 16h12a10 10 0 0 1 10 10v46a10 10 0 0 1-10 10H70z" fill="#d93f4c"/><path d="M26 16v66M74 16v66" stroke="#ffd23f" stroke-width="6"/><circle cx="24" cy="88" r="6" fill="#333"/><circle cx="76" cy="88" r="6" fill="#333"/></g>
-  </svg><div class="bar">${gemChip()}<button id="mute" class="round" aria-label="צליל" aria-pressed="${!st.mute}">${SPK}</button></div><h1>מַסַּע הַטַּבַּעַת</h1></header>
+  </svg><div class="bar">${gemChip()}<span class="end2"><button id="how" class="round q" aria-label="אֵיךְ מְשַׂחֲקִים?">?</button><button id="mute" class="round" aria-label="צליל" aria-pressed="${!st.mute}">${SPK}</button></span></div><h1>מַסַּע הַטַּבַּעַת</h1></header>
   <main class="map"><div class="land"><svg class="path" viewBox="0 0 ${W} ${h}" aria-hidden="true">${waves}<path d="${d}" fill="none" stroke="#bff0ea" stroke-width="158" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f6d28a" stroke-width="134" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 17"/>${deco.map(([k, x, i, z]) => `<g transform="translate(${x} ${top + i * H - 10}) scale(${z / 100})">${S[k]}</g>`).join('')}</svg>
   ${ST.map((s, i) => { const lock = s.exam && doneCount() < NEED, n = st.stars[s.id] || 0; return `<button class="stop ${i == next ? 'next' : ''} ${lock ? 'lock' : ''} ${n ? 'done' : ''}" data-i="${i}" style="left:${pt[i][0] / W * 100}%;top:${pt[i][1] / h * 100}%"><span class="disc">${P(s.pic)}</span><b>${s.n}</b><span class="stars">${lock ? `עוֹד ${NEED - doneCount()} תַּחֲנוֹת` : starRow(n)}</span></button>`; }).join('')}</div>
   <p class="foot"><button id="parents">להורים: התקדמות ומילים לחזרה</button></p></main>
   <nav class="dock"><button id="sprint" class="big coral">${P('sun')}<span>מֵרוֹץ דַּקָּה</span></button><button id="room" class="big teal">${P('bear')}<span>הַחֶדֶר שֶׁלִּי</span></button></nav>`);
   app.querySelectorAll('.stop').forEach(b => b.onclick = () => { tap(); const s = ST[b.dataset.i]; if (b.classList.contains('lock')) { say('קֹדֶם מְסַיְּמִים עוֹד תַּחֲנוֹת'); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); } else play(s); });
-  $('#sprint').onclick = sprint; $('#room').onclick = room; $('#parents').onclick = parents;
+  $('#how').onclick = () => { tap(); help(); }; $('#sprint').onclick = sprint; $('#room').onclick = room; $('#parents').onclick = parents;
   $('#mute').onclick = e => { st.mute = !st.mute; save(); hush(); e.currentTarget.setAttribute('aria-pressed', !st.mute); };
 }
 
@@ -75,8 +92,23 @@ let run = null, lastQ = '';
 function play(s) { const qs = s.qs(); run = { s, qs, i: 0, n: qs.length, asked: 0, first: 0, gems: 0, wrongs: [], exam: !!s.exam }; lastQ = ''; step(); }
 function frame(inner) {
   const pct = run.sprint ? 0 : Math.round(run.i / run.qs.length * 100);
-  screen('play' + (run.exam ? ' exam' : ''), `<div class="top"><button id="quit" class="round" aria-label="חֲזָרָה לַמַּפָּה">${X}</button>${run.sprint ? `<b class="clock" id="clock">60</b>` : `<div class="prog" role="progressbar" aria-valuenow="${pct}"><i style="width:${Math.max(6, pct)}%"></i></div>`}${gemChip()}</div><section class="card">${inner}</section><div id="cheer" role="status"></div>`);
-  $('#quit').onclick = () => { run = null; home(); };
+  screen('play' + (run.exam ? ' exam' : ''), `<div class="top"><button id="quit" class="round" aria-label="חֲזָרָה לַמַּפָּה">${X}</button>${run.sprint ? '' : `<button id="how" class="round q" aria-label="אֵיךְ עוֹשִׂים?">?</button>`}${run.sprint ? `<b class="clock" id="clock">60</b>` : `<div class="prog" role="progressbar" aria-valuenow="${pct}"><i style="width:${Math.max(6, pct)}%"></i></div>`}${gemChip()}</div><section class="card">${inner}<div id="tip" role="status"></div>${run.q?.h && !run.exam && !run.sprint ? `<button id="hint">${BULB}<span>רֶמֶז</span></button>` : ''}</section><div id="cheer" role="status"></div>`);
+  $('#quit').onclick = () => { run = null; home(); }; const w = $('#how'), h = $('#hint'); if (w) w.onclick = () => { tap(); help(run.s); };
+  if (h) h.onclick = () => { tap(); tip(run.q.h); if (run.act) run.act(); };
+}
+// תיבת הסבר מתחת לשאלה: רמז (צהוב) או "למה זה לא מתאים" (ורוד)
+function tip(t, bad) { const b = $('#tip'); if (!b) return; b.className = bad ? 'bad on' : 'on'; b.innerHTML = `${spk(t)}<p>${bad ? '<b>כִּמְעַט! נַסִּי שׁוּב.</b><br>' : ''}${t}</p>`; b.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); say(t, bad); }
+// חלון "איך עושים?" : הסבר קצר, והדוגמאות נפתחות רק למי שרוצה
+function help(s) {
+  hush(); const [t, ex] = s ? HELP[s.id] : GENERAL, from = document.activeElement, d = document.createElement('div'); d.className = 'sheet';
+  d.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="אֵיךְ עוֹשִׂים?"><button class="round x" aria-label="סְגִירָה">${X}</button><h2>${s ? s.n : 'אֵיךְ מְשַׂחֲקִים?'}</h2><div class="what">${spk(t)}<p>${t}</p></div>
+  <button class="more" aria-expanded="${!s}">${s ? 'הַרְאִי לִי דֻּגְמָאוֹת' : 'מָה יֵשׁ בַּמִּשְׂחָק?'}</button><ul class="ex"${s ? ' hidden' : ''}>${ex.map(e => `<li>${P(e[0])}<div><b>${e[1]}</b><p>${e[2]}</p></div>${spk(e[2])}</li>`).join('')}</ul>
+  ${!s || s.id == 'houses' || s.id == 'fill' ? `<h3>הַסִּימָנִים וְהַצְּלִילִים</h3><div class="marks">${MARKS.map(m => `<button data-say="${m[1]}. ${m[2]}"><b>${m[0]}</b><span>${m[1]}</span><small>${m[2]}</small></button>`).join('')}</div>` : ''}
+  <button class="go">${s ? 'הֵבַנְתִּי, מְשַׂחֲקִים!' : 'הֵבַנְתִּי!'}</button>${s ? '<button class="gen">הֶסְבֵּר כְּלָלִי עַל הַמִּשְׂחָק</button>' : ''}</div>`;
+  const close = () => { hush(); d.remove(); removeEventListener('keydown', key); from?.focus?.({ preventScroll: true }); }, key = e => e.key == 'Escape' && close(); addEventListener('keydown', key);
+  document.body.append(d); d.onclick = e => { if (e.target == d) close(); }; d.querySelector('.x').onclick = d.querySelector('.go').onclick = close;
+  const m = d.querySelector('.more'), l = d.querySelector('.ex'); m.onclick = () => { l.hidden = !l.hidden; m.setAttribute('aria-expanded', !l.hidden); };
+  const g = d.querySelector('.gen'); if (g) g.onclick = () => { close(); help(); }; d.querySelector('.x').focus({ preventScroll: true }); say(t, true);
 }
 const ask = q => `<h2 class="ask">${spk(q)}<span>${q}</span></h2>`;
 function autoAsk(q) { if (q != lastQ && !run.sprint) { lastQ = q; later(() => say(q, true), 250); } }
@@ -86,27 +118,33 @@ const cheer = (t, bad) => { const c = $('#cheer'); if (c) { c.textContent = t; c
 function finish(q, tries, word) {
   const g = run.exam ? 0 : tries == 0 ? 10 : tries == 1 ? 5 : 2; run.asked++; if (!tries) run.first++;
   if (g) { addGems(g); run.gems += g; }
-  if (!run.exam) { ding(); cheer(CH[Math.random() * CH.length | 0] + (g ? ` \u2066+${g}\u2069` : '')); if (!tries) confetti(14); }
+  if (!run.exam) { ding(); if (!q.why || run.sprint) cheer(CH[Math.random() * CH.length | 0] + (g ? ` \u2066+${g}\u2069` : '')); if (!tries) confetti(14); }
   const key = word || q.word || q.big; if (key) { if (tries) st.miss[key] = (st.miss[key] || 0) + 1; else if (st.miss[key]) { if (!--st.miss[key]) delete st.miss[key]; } save(); }
   if (tries && !run.exam && !run.sprint && !q.again && (!q.t || q.t == 'houses')) run.qs.push({ ...q, again: 1 }); // שאלה שהתפספסה חוזרת בסוף
-  const w = word || q.word || (q.o || q.t == 'houses' ? q.big : ''); if (w && !run.exam && !run.sprint) later(() => say(w, true), 350);
-  later(() => { run.i++; run.sprint ? sprintStep() : step(); }, run.sprint ? 650 : run.exam ? 900 : q.split || q.after ? 2300 : 1700);
+  const w = word || q.word || (q.o || q.t == 'houses' ? q.big : ''), next = () => { run.i++; run.sprint ? sprintStep() : step(); };
+  if (run.exam || run.sprint) return later(next, run.sprint ? 650 : 900);
+  const why = q.why; $('#hint')?.remove(); if ($('#tip')) $('#tip').className = '';
+  if (!why) { if (w) later(() => say(w, true), 350); return later(next, 1900); }
+  // אחרי תשובה נכונה: ההסבר נשאר עד שלוחצים "הלאה"
+  $('#cheer').className = ''; const d = document.createElement('div'); d.className = 'why'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div><b class="yay">${CH[Math.random() * CH.length | 0]} <span dir="ltr">+${g}</span></b><div class="what">${spk(why)}<p>${why}</p></div><button class="go">הָלְאָה</button></div>`;
+  app.append(d); d.querySelector('.go').onclick = () => { tap(); next(); }; later(() => say((w && !why.includes(w) ? w + '. ' : '') + why, true), 350);
 }
 function step() { if (run.i >= run.qs.length) return results(); render(run.qs[run.i]); }
-function render(q) { ({ houses: tHouses, build: tBuild, multi: tMulti, memory: tMemory, find: tFind, story: tStory, slides: tSlides, mix: tMix }[q.t] || tChoose)(q); }
+function render(q) { run.q = q; run.act = null; ({ houses: tHouses, build: tBuild, multi: tMulti, memory: tMemory, find: tFind, story: tStory, slides: tSlides, mix: tMix }[q.t] || tChoose)(q); }
 
 function choiceBind(q, right) {
   let tries = 0, over = false; const bs = [...app.querySelectorAll('.opt')];
   bs.forEach(b => b.onclick = () => {
-    if (over || b.disabled) return; const ok = +b.dataset.k == right;
+    if (over || b.disabled) return; const k = +b.dataset.k, ok = k == right;
     if (ok || run.exam) {
-      over = true; if (!ok) { tries++; b.classList.add('no'); } tap();
+      over = true; if (!ok) { tries++; b.classList.add('no'); run.wrongs.push([q, k]); } tap();
       bs.forEach(x => +x.dataset.k == right ? x.classList.add('yes') : x.classList.add('dim'));
       const gap = $('.gap'); if (gap) { gap.textContent = q.o[right]; gap.classList.add('full'); }
       if (q.split) $('.word').innerHTML = q.split.map(x => `<i class="bead">${x}</i>`).join('');
       if (q.after) $('.after').innerHTML = P(q.after);
       finish(q, tries);
-    } else { tries++; bonk(); b.disabled = true; b.classList.add('no'); cheer('כִּמְעַט! נַסִּי שׁוּב', true); if (run.sprint) run.pen = 1; }
+    } else { tries++; bonk(); b.disabled = true; b.classList.add('no'); q.no && !run.sprint ? tip(q.no(k), true) : cheer('כִּמְעַט! נַסִּי שׁוּב', true); }
   });
 }
 function tChoose(q) {
@@ -121,17 +159,17 @@ function tHouses(q) {
 }
 function tBuild(q) {
   const T = q.tiles, inner = t => q.pics ? P(t) : t; let k = 0, tries = 0; let ix = shuf(T.map((_, i) => i)); if (ix.every((v, i) => v == i)) ix.reverse();
-  frame(`${ask(q.q)}${q.pic ? `<div class="scene small">${P(q.pic)}</div>` : ''}<div class="slots ${q.tall ? 'tall' : ''} ${q.pics ? 'pslots' : ''}">${T.map((_, i) => `<span class="slot">${q.tall || q.pics ? i + 1 : ''}</span>`).join('')}</div><div class="tiles ${q.tall ? 'tall' : ''} ${q.pics ? 'ptiles' : ''}">${ix.map(i => `<button class="tile" data-k="${i}">${inner(T[i])}</button>`).join('')}</div>${q.tall || q.pics ? '' : `<button class="hint">רֶמֶז</button>`}`);
+  frame(`${ask(q.q)}${q.pic ? `<div class="scene small">${P(q.pic)}</div>` : ''}<div class="slots ${q.tall ? 'tall' : ''} ${q.pics ? 'pslots' : ''}">${T.map((_, i) => `<span class="slot">${q.tall || q.pics ? i + 1 : ''}</span>`).join('')}</div><div class="tiles ${q.tall ? 'tall' : ''} ${q.pics ? 'ptiles' : ''}">${ix.map(i => `<button class="tile" data-k="${i}">${inner(T[i])}</button>`).join('')}</div>`);
   const slots = app.querySelectorAll('.slot');
-  const put = b => { slots[k].innerHTML = inner(T[k]); slots[k].classList.add('full'); b.disabled = true; b.classList.add('used'); k++; tap(); if (k == T.length) { app.querySelector('.hint')?.remove(); finish(q, tries, q.word); } };
-  app.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (T[b.dataset.k] == T[k]) put(b); else { tries++; bonk(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); cheer('כִּמְעַט! נַסִּי שׁוּב', true); } });
-  const h = app.querySelector('.hint'); if (h) h.onclick = () => { tries++; const b = [...app.querySelectorAll('.tile')].find(b => !b.disabled && T[b.dataset.k] == T[k]); if (b) put(b); };
+  const put = b => { slots[k].innerHTML = inner(T[k]); slots[k].classList.add('full'); b.disabled = true; b.classList.add('used'); k++; tap(); if (k == T.length) { finish(q, tries, q.word); } };
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (T[b.dataset.k] == T[k]) put(b); else { tries++; bonk(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); tip(q.tall || q.pics ? q.h : k ? `אַחֲרֵי ${T.slice(0, k).join('')} לֹא בָּא ${T[b.dataset.k]}.` : `הַשֵּׁם לֹא מַתְחִיל בַּצֵּרוּף ${T[b.dataset.k]}.`, true); } });
+  let hints = 0; if (!q.tall && !q.pics) run.act = () => { if (!hints++) return; tries++; const b = [...app.querySelectorAll('.tile')].find(b => !b.disabled && T[b.dataset.k] == T[k]); if (b) put(b); };
   autoAsk(q.q);
 }
 function tMulti(q) {
   let left = q.yes.length, tries = 0; const all = shuf([...q.yes, ...q.no]);
   frame(`${ask(q.q)}<div class="opts pics multi">${all.map(k => `<button class="opt" data-k="${k}" aria-label="תמונה">${P(k)}</button>`).join('')}</div><p class="left">נִשְׁאֲרוּ <b>${left}</b></p>`);
-  app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (b.disabled) return; b.disabled = true; if (q.yes.includes(b.dataset.k)) { b.classList.add('yes'); tap(); $('.left b').textContent = --left; if (!left) finish(q, tries); } else { tries++; bonk(); b.classList.add('no'); } });
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (b.disabled) return; b.disabled = true; if (q.yes.includes(b.dataset.k)) { b.classList.add('yes'); tap(); $('.left b').textContent = --left; if (!left) finish(q, tries); } else { tries++; bonk(); b.classList.add('no'); tip(q.bad[b.dataset.k], true); } });
   autoAsk(q.q);
 }
 function tMemory(q) {
@@ -142,22 +180,23 @@ function tMemory(q) {
     const [x, y] = open.map(o => cs[o.dataset.i]);
     if (x[0] == y[0]) { open.forEach(o => o.classList.add('ok')); open = []; found++; addGems(8); run.gems += 8; ding(); say(x[2], true); if (found == 6) { confetti(); finish(q, moves <= 13 ? 0 : 1); if (moves > 13 && moves <= 20) run.first += .7; } }
     else later(() => { open.forEach(o => o.classList.remove('on')); open = []; }, 1000);
-  }); autoAsk('מִצְאִי זוּגוֹת: צִיּוּר וּמִלָּה.');
+  }); run.act = () => { if (open.length) return; const m = [...app.querySelectorAll('.mc:not(.on)')]; open = [0, 0]; m.forEach(b => b.classList.add('on')); later(() => { m.forEach(b => b.classList.remove('on')); open = []; }, 1800); }; autoAsk('מִצְאִי זוּגוֹת: צִיּוּר וּמִלָּה.');
 }
 function tFind(q) {
   const Q = 'מִצְאִי אֶת הַמִּלִּים בַּתִּפְזֹרֶת. גַּרְרִי אֶצְבַּע מֵהָאוֹת הָרִאשׁוֹנָה עַד הָאַחֲרוֹנָה.'; let left = FIND.length, start = null, down = null, cur = null, hints = 0;
-  frame(`${ask(Q)}<div class="grid">${GRID.map((r, y) => r.map((l, x) => `<span class="c" data-y="${y}" data-x="${x}">${l}</span>`).join('')).join('')}</div><ul class="bank">${FIND.map(f => `<li>${f[0]}</li>`).join('')}</ul><button class="hint">רֶמֶז</button>`);
+  frame(`${ask(Q)}<div class="grid">${GRID.map((r, y) => r.map((l, x) => `<span class="c" data-y="${y}" data-x="${x}">${l}</span>`).join('')).join('')}</div><ul class="bank">${FIND.map(f => `<li>${f[0]}</li>`).join('')}</ul>`);
   const G = $('.grid'), cell = (y, x) => G.children[y * 9 + x], done = new Set();
   const cells = f => Array.from({ length: f[4] }, (_, i) => f[3] == 'h' ? cell(f[1], f[2] + i) : cell(f[1] + i, f[2]));
   const clear = () => G.querySelectorAll('.sel').forEach(c => c.classList.remove('sel'));
   const line = (a, b) => { const ay = +a.dataset.y, ax = +a.dataset.x, by = +b.dataset.y, bx = +b.dataset.x, r = []; if (ay != by && ax != bx) return [a]; const n = Math.max(Math.abs(by - ay), Math.abs(bx - ax)); for (let i = 0; i <= n; i++) r.push(cell(ay + Math.sign(by - ay) * i, ax + Math.sign(bx - ax) * i)); return r; };
-  const check = (a, b) => { const i = FIND.findIndex((f, i) => { const c = cells(f); return !done.has(i) && (c[0] == a && c.at(-1) == b || c[0] == b && c.at(-1) == a); }); if (i < 0) return false; done.add(i); cells(FIND[i]).forEach(c => c.classList.add('hit')); $('.bank').children[i].classList.add('ok'); addGems(6); run.gems += 6; ding(); say(FIND[i][0], true); if (!--left) { $('.hint')?.remove(); confetti(); finish(q, hints > 2 ? 1 : 0); } return true; };
+  const check = (a, b) => { const i = FIND.findIndex((f, i) => { const c = cells(f); return !done.has(i) && (c[0] == a && c.at(-1) == b || c[0] == b && c.at(-1) == a); }); if (i < 0) return false; done.add(i); cells(FIND[i]).forEach(c => c.classList.add('hit')); $('.bank').children[i].classList.add('ok'); addGems(6); run.gems += 6; ding(); say(FIND[i][0], true); if (!--left) { confetti(); finish(q, hints > 2 ? 1 : 0); } return true; };
   const at = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.c');
   G.onpointerdown = e => { const c = at(e); if (!c) return; e.preventDefault(); try { G.setPointerCapture(e.pointerId); } catch (_) {} down = cur = c; clear(); (start ? line(start, c) : [c]).forEach(x => x.classList.add('sel')); };
   G.onpointermove = e => { if (!down) return; const c = at(e); if (c && c != cur) { cur = c; start = null; clear(); line(down, c).forEach(x => x.classList.add('sel')); } };
   G.onpointerup = () => { if (!down) return; if (cur != down) { check(down, cur) || bonk(); clear(); start = null; } else if (start && start != down) { check(start, down) || bonk(); clear(); start = null; } else { start = down; tap(); } down = null; };
   G.onpointercancel = () => { down = null; start = null; clear(); };
-  $('.hint').onclick = () => { hints++; const f = FIND.find((_, i) => !done.has(i)); if (f) { const c = cells(f)[0]; c.classList.remove('blink'); void c.offsetWidth; c.classList.add('blink'); } }; autoAsk(Q);
+  run.act = () => { hints++; const f = FIND.find((_, i) => !done.has(i)); if (f) { const c = cells(f)[0]; c.classList.remove('blink'); void c.offsetWidth; c.classList.add('blink'); } };
+  autoAsk(Q);
 }
 function tStory(q) {
   const Q = 'קִרְאִי אֶת הַסִּפּוּר. צָרִיךְ עֶזְרָה? לַחֲצִי עַל שׁוּרָה.'; let stop = false;
@@ -175,10 +214,10 @@ function tMix(q) {
   const lower = a == 'oil' ? b : a, blend = '#ffc27a', heavy = COL[lower];
   frame(`${ask(Q)}<div class="lab">${P(a, 'bot')}<svg class="glass" viewBox="0 0 100 120" aria-label="כוס"><path d="M18 8h64l-8 106H26z" fill="#eafaff" stroke="#9fd3e2" stroke-width="3"/><clipPath id="cg"><path d="M20 10h60l-7.500 102h-45z"/></clipPath><g clip-path="url(#cg)"><rect class="l1" x="10" y="114" width="80" height="60" fill="${heavy}"/><rect class="l2" x="10" y="114" width="80" height="30" fill="${mix ? COL[b] : COL.oil}"/><g class="bub" fill="${mix ? '#fff' : COL.oil}">${[30, 42, 54, 66, 72, 36].map((x, i) => `<circle cx="${x}" cy="${72 + i * 6}" r="${3 + i % 3}"/>`).join('')}</g></g></svg>${P(b, 'bot')}</div><div class="opts long"><button class="opt" data-k="1">מִתְעַרְבְּבִים</button><button class="opt" data-k="0">לֹא מִתְעַרְבְּבִים</button></div>`);
   app.querySelectorAll('.opt').forEach(o => o.onclick = () => {
-    app.querySelectorAll('.opt').forEach(x => x.disabled = true); o.classList.add('pick'); tap(); const ok = +o.dataset.k == mix, L = $('.lab'); L.classList.add('pour'); [0, .2, .4, .6].forEach(t => tone(320 + t * 300, t, .15, 'sine'));
+    $('#hint')?.remove(); $('#tip').className = ''; app.querySelectorAll('.opt').forEach(x => x.disabled = true); o.classList.add('pick'); tap(); const ok = +o.dataset.k == mix, L = $('.lab'); L.classList.add('pour'); [0, .2, .4, .6].forEach(t => tone(320 + t * 300, t, .15, 'sine'));
     later(() => { L.classList.add('stir'); }, 1500);
     later(() => { L.classList.add(mix ? 'mixed' : 'split'); if (mix) L.querySelectorAll('rect').forEach(r => r.setAttribute('fill', blend)); }, 3300);
-    later(() => { const t = mix ? `${an} וּ${bn} הִתְעַרְבְּבוּ!` : 'הַשֶּׁמֶן לֹא הִתְעַרְבֵּב. הוּא צָף לְמַעְלָה!'; $('.opts').outerHTML = `<p class="tale">${ok ? 'הַהַשְׁעָרָה שֶׁלָּךְ נְכוֹנָה!' : 'אֵיזוֹ הַפְתָּעָה!'}<br>${t}</p><button class="go">הָלְאָה</button>`; say(t, true); ding(); addGems(10); run.gems += 10; run.asked++; run.first++; $('.go').onclick = () => { run.i++; step(); }; }, 4000);
+    later(() => { const t = mix ? `${an} וּ${bn} הִתְעַרְבְּבוּ!` : 'הַשֶּׁמֶן לֹא הִתְעַרְבֵּב. הוּא קַל יוֹתֵר, לָכֵן הוּא צָף לְמַעְלָה!'; $('.opts').outerHTML = `<p class="tale">${ok ? 'הַהַשְׁעָרָה שֶׁלָּךְ נְכוֹנָה!' : 'אֵיזוֹ הַפְתָּעָה!'}<br>${t}</p><button class="go">הָלְאָה</button>`; say(t, true); ding(); addGems(10); run.gems += 10; run.asked++; run.first++; $('.go').onclick = () => { run.i++; step(); }; }, 4000);
   }); autoAsk(Q);
 }
 
@@ -190,14 +229,17 @@ function results() {
   screen('res', `<div class="card end"><div class="scene xl">${P(r.s.pic)}</div><div class="bigstars">${starRow(n)}</div><h2>${n == 3 ? 'אַלּוּפָה!' : n == 2 ? 'כָּל הַכָּבוֹד!' : 'סִיַּמְתְּ! יֹפִי שֶׁל הַתְמָדָה'}</h2><p class="won">${P('diamond')}<b dir="ltr">+${r.gems + bonus}</b></p><button class="go" id="map">לַמַּפָּה</button><button class="go alt" id="again">עוֹד פַּעַם</button></div>`);
   fanfare(); confetti(60); $('#map').onclick = home; $('#again').onclick = () => play(r.s);
 }
+// אחרי המבחן: כל טעות עם התשובה הנכונה וההסבר
+const show = (q, k) => q.t == 'houses' ? HOUSES[k] : q.o[k].p ? P(q.o[k].p) : q.o[k];
+const review = () => !run?.wrongs?.length ? '' : `<h3>מָה לוֹמְדִים מֵהַטָּעֻיּוֹת?</h3><ul class="rev">${run.wrongs.map(([q, k]) => `<li><p class="rq">${q.big ? `<b>${q.big}</b>` : q.gap ? `<b>${q.pre || ''} ${q.gap[0]}${q.sp ? ' ' : ''}__${q.gap[1]}</b>` : q.pic ? P(q.pic) : q.q}</p><div class="ra"><span class="bad">${show(q, k)}</span><span class="good">${show(q, q.t == 'houses' ? q.a : q.ai || 0)}</span></div><div class="what">${spk(q.why)}<p>${q.why}</p></div></li>`).join('')}</ul>`;
 function cert(score) {
   const n = score >= 85 ? 3 : score >= 60 ? 2 : 1, g = score; st.exam = Math.max(st.exam, score); st.stars.exam = Math.max(st.stars.exam || 0, n); addGems(g); save();
-  screen('res', `<div class="card end cert">${P('medal', 'medal')}<h2>${score >= 60 ? 'תְּעוּדַת הִצְטַיְּנוּת' : 'סִיַּמְתְּ אֶת הַמִּבְחָן!'}</h2><label for="nm">הַשֵּׁם שֶׁלִּי</label><input id="nm" maxlength="20" autocomplete="off" value="${esc(st.name)}"><p class="score"><b>${score}</b> מִתּוֹךְ 100</p><div class="bigstars">${starRow(n)}</div><p class="won">${P('diamond')}<b dir="ltr">+${g}</b></p><button class="go" id="map">לַמַּפָּה</button><button class="go alt" id="again">מִבְחָן נוֹסָף</button></div>`);
+  screen('res', `<div class="card end cert">${P('medal', 'medal')}<h2>${score >= 60 ? 'תְּעוּדַת הִצְטַיְּנוּת' : 'סִיַּמְתְּ אֶת הַמִּבְחָן!'}</h2><label for="nm">הַשֵּׁם שֶׁלִּי</label><input id="nm" maxlength="20" autocomplete="off" value="${esc(st.name)}"><p class="score"><b>${score}</b> מִתּוֹךְ 100</p><div class="bigstars">${starRow(n)}</div><p class="won">${P('diamond')}<b dir="ltr">+${g}</b></p>${review()}<button class="go" id="map">לַמַּפָּה</button><button class="go alt" id="again">מִבְחָן נוֹסָף</button></div>`);
   fanfare(); confetti(90); $('#nm').oninput = e => { st.name = e.target.value; save(); }; $('#map').onclick = home; $('#again').onclick = () => play(ST.at(-1));
 }
 
 // ---------- מרוץ דקה ----------
-function sprint() { run = { sprint: 1, qs: [], i: 0, asked: 0, first: 0, gems: 0, end: Date.now() + 60000 }; tap(); sprintStep(); }
+function sprint() { run = { sprint: 1, qs: [], i: 0, asked: 0, first: 0, gems: 0, wrongs: [], end: Date.now() + 60000 }; tap(); sprintStep(); }
 function sprintStep() {
   if (Date.now() >= run.end) return sprintEnd(); run.qs = [sprintQ()]; const q = { ...run.qs[0], after: 0 }; render(q);
   const t = () => { const s = Math.max(0, Math.ceil((run.end - Date.now()) / 1000)), c = $('#clock'); if (c) { c.textContent = s; c.classList.toggle('hot', s <= 10); } if (!s) sprintEnd(); }; t(); if (run && run.sprint && !run.over) clock = setInterval(t, 250);
@@ -228,7 +270,10 @@ function room() {
 // ---------- להורים ----------
 function parents() {
   const m = Object.entries(st.miss).sort((a, b) => b[1] - a[1]).slice(0, 15);
-  screen('par', `<div class="top"><button id="quit" class="round" aria-label="חזרה למפה">${X}</button><h1>להורים</h1><span></span></div><section class="card"><p>נצברו ${st.total} יהלומים. ${st.exam ? `הציון הטוב במבחן: ${st.exam}.` : 'המבחן הגדול נפתח אחרי ' + NEED + ' תחנות.'} שיא במרוץ דקה: ${st.best}.</p><h2>כדאי לחזור על</h2>${m.length ? `<ul class="miss">${m.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul>` : '<p>עדיין אין מילים שהתפספסו.</p>'}<h2>התחנות והעמודים בחוברת</h2><ul class="lst">${ST.map(s => `<li><span>${s.n}</span><small>עמ׳ <bdi>${s.pg}</bdi></small><span class="stars">${starRow(st.stars[s.id] || 0)}</span></li>`).join('')}</ul><p>ההתקדמות נשמרת במכשיר ובדפדפן הזה בלבד. ההקראה עובדת כשיש במכשיר קול בעברית, וכשהצליל פתוח.</p><button class="hint" id="reset">התחלה מחדש</button></section>`);
-  $('#quit').onclick = home; let sure = 0; $('#reset').onclick = e => { if (!sure++) { e.target.textContent = 'למחוק את כל ההתקדמות? לחצו שוב לאישור'; return; } st = { gems: 0, total: 0, stars: {}, own: [], pos: {}, best: 0, exam: 0, name: '', mute: st.mute, miss: {} }; save(); home(); };
+  screen('par', `<div class="top"><button id="quit" class="round" aria-label="חזרה למפה">${X}</button><h1>להורים</h1><span></span></div><section class="card"><p>נצברו ${st.total} יהלומים. ${st.exam ? `הציון הטוב במבחן: ${st.exam}.` : 'המבחן הגדול נפתח אחרי ' + NEED + ' תחנות.'} שיא במרוץ דקה: ${st.best}.</p><h2>כדאי לחזור על</h2>${m.length ? `<ul class="miss">${m.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul>` : '<p>עדיין אין מילים שהתפספסו.</p>'}<h2>התחנות והעמודים בחוברת</h2><ul class="lst">${ST.map(s => `<li><span>${s.n}</span><small>עמ׳ <bdi>${s.pg}</bdi></small><span class="stars">${starRow(st.stars[s.id] || 0)}</span></li>`).join('')}</ul><h2>שמירת ההתקדמות</h2><p>${saved ? 'היהלומים, הכוכבים והחדר נשמרים אחרי כל תשובה, וחוזרים כשפותחים שוב את המשחק באותו דפדפן ובאותו קישור.' : '<b>הדפדפן הזה לא מאפשר לשמור. ייתכן שזו גלישה פרטית. כדאי להעתיק את קוד הגיבוי לפני שסוגרים.</b>'} מחיקת נתוני הגלישה מוחקת גם את ההתקדמות. קוד הגיבוי מעביר אותה לדפדפן או לטלפון אחר.</p><div class="bk2"><button class="reset" id="copy">העתקת קוד גיבוי</button><label for="code">קוד הגיבוי, או קוד להדבקה</label><textarea id="code" rows="3" dir="ltr" spellcheck="false"></textarea><button class="reset" id="load">שחזור מהקוד</button><p id="msg" role="status"></p></div><h2>הסברים והקראה</h2><p>ההקראה עובדת כשיש במכשיר קול בעברית, וכשהצליל פתוח.</p><p>בכל תחנה יש כפתור ? עם הסבר ודוגמאות, ובכל שאלה יש רמז שאינו מוריד יהלומים. רק ברמז השני בהרכבת שמות ובתפזורת המשחק עוזר לפתור, וזה משפיע על הכוכבים.</p><button class="reset" id="reset">התחלה מחדש</button></section>`);
+  $('#quit').onclick = home; const msg = t => { $('#msg').textContent = t; };
+  $('#copy').onclick = () => { const c = $('#code'); c.value = pack(); c.select(); const no = () => msg('הקוד מופיע בתיבה. סמנו אותו והעתיקו.'); try { navigator.clipboard.writeText(c.value).then(() => msg('הקוד הועתק. שמרו אותו, למשל בהודעה לעצמכם.'), no); } catch (e) { no(); } };
+  let ready = ''; $('#load').onclick = () => { const v = $('#code').value.trim(); let o; try { o = unpack(v); } catch (e) { return msg('הקוד לא תקין. ודאו שהועתק כולו.'); } if (ready != v) { ready = v; return msg(`בקוד יש ${o.gems} יהלומים. השחזור יחליף את ההתקדמות שכאן (${st.gems} יהלומים). לחצו שוב לאישור.`); } st = o; save(); home(); };
+  let sure = 0; $('#reset').onclick = e => { if (!sure++) { e.target.textContent = 'למחוק את כל ההתקדמות? לחצו שוב לאישור'; return; } st = { ...FRESH(), mute: st.mute }; save(); home(); };
 }
 home();
