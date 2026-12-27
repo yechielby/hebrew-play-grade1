@@ -39,7 +39,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .clock{font-size:30px;color:#fff}.clock.hot{color:var(--sun);animation:beat 1s infinite}
 .card{background:#fffaf0;border-radius:26px;padding:18px 16px 22px;max-width:620px;margin:auto;display:grid;gap:16px;justify-items:center;box-shadow:0 7px 0 #0002}
 .ask{font-size:20px;font-weight:600;line-height:1.400;display:flex;gap:12px;align-items:center;justify-self:stretch}
-.spk{width:46px;height:46px;border-radius:50%;background:var(--coral);color:#fff;flex:none;display:grid;place-items:center}.spk svg{width:26px;height:26px}.spk.wide{width:auto;display:flex;gap:8px;padding:0 18px;border-radius:23px;color:#fff;background:#c9333d}.novoice .spk{display:none}
+.spk{width:46px;height:46px;border-radius:50%;background:var(--coral);color:#fff;flex:none;display:grid;place-items:center}.spk svg{width:26px;height:26px}.spk.wide{width:auto;display:flex;gap:8px;padding:0 18px;border-radius:23px;color:#fff;background:#c9333d}
 .scene{width:min(38vw,170px);height:min(38vw,170px);position:relative}.scene.small{width:104px;height:104px}.scene.xl{width:min(48vw,210px);height:min(48vw,210px)}
 .num{position:absolute;inset:-6px -14px auto auto;background:var(--sun);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px}
 .word{font-size:clamp(46px,14vw,64px);line-height:1.450;font-weight:500;text-align:center}.word.sent{font-size:clamp(26px,7.200vw,34px);line-height:1.600}
@@ -91,6 +91,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 </style></head><body><div id="app"></div>
 <script>
 {
+const VOICE = {"ui": "1bi6spj h1dn9s 1oqvscv jk94r5 1ski8sf 96gwe 164v2b 1epthlt zl9q46 n5vbx7 1artvb0 1pjgpiz 1xqthsb 1uu3ymn a2t665 1fi1byu", "houses": "1kjil0g 1a8yym0 ffmzwh 1rp9ejd 7wgz74 gmnmu2 4bmdbw 12pp7f6 dxq4zf nh5i14 1eaol5e 1gtfs4g 71x6vc 1ugz1g1 7kx3k7 cz0ibd 1l99nnw be2zp9 1f7cs4 es70fd 11pej3g 1gc8tll e1q2do gabtnt 10qqvh3 19mt9kh 1ht9dsz 1h6l87n", "count": "3ngeom i2dl4 56f1pw ywnknu ebz6tu 1dyjgri 1ihheur 1oong6p kmnbwb xi3kmb 18cwm91 bwpweh rozdh7 1bxfqin 1whhf7e ebbj3a 1yk3qdz 1b8tpwr 11hi8z1 1wdunmv 3ps3lr h1m9c0 1m08o2z 1oq4rpp 1ypsl7k 1hbqn7g jtyi47 14dfc3l egrt8f 13qpc7c 14sw8aa erokuh 6xpvuo mmj9if 2aopd2 xarsa2 11pj4qb 19nfyr ytvej", "names": "ogl74j 1hqu4gp 5ispj8 eivtu5 4h797k ey9jks 1cba3u3 1qotqz7 x14sxo 17u00v7 133m6xi 1h0qjrk 1tubd37 1vc7laa ejdc7s i6mbg7 1b7d2za 1lvwbhl ur2jjx 15rzioh ufd66r 1tav4te 1r0jy8a 1xq2nyc 1ve8ay8 9l821d jtydc7 amlwgj", "fill": "14d7412 6bxio1 1slj5e6 fxdvzz 1ou0yl9 1ww35py 1yzhm6k 2e1aa3 1x7dxa se5cvi h661cn 1jqrdv0 12xwtsv s03vf6 1jcvrz1 12p6e3s rizf3f fg9rm3 17y2l58 1fwqja3 18qepca 1ljcj5n 10qszn1 yjegpu 1hmb52d y5d7f hf8mkt 17totqx tjy5r6 tdnufi txurg ysr470 1cqq0v9 34e4xw 11tywsw 93yj3d 1ub3mp1 heqvqf eix45n 118kb0t 1daeke9 1hbi6g8 15kfaqj 8eafxo tfh4lg 1hj2l0e iot2v1 p1iket o5luqd no9t24 1jqwz6n yqfkal ren40g eixza8 ny9lj 142xxm7 13my1fi 1xj6eo4 1enu6en 169oujr 157sc9z vwih2p uspx9q 1btjr1g v6agap 5f7tw5 1re1vtm ng1bqu", "find": "z5h87z 1ppejgh 1iu06b0 1qrydnh 3h8ue 1voxh7b 1ooxh1i 16x88aa 1kqo26m 7rr1xa onwinz zob1ne qpac0q 1peabut 1yfs3xe vtwfp 1jlzplz y82tr8 1ckwlhr 13gixgz 5ka1rv 5ca3jw 5m38i2 1ngt2pf by5unk ttmwml 1waobpt xtzqcb jisjhd 17lbnnr 1nj9hn1 5ghh71", "who": "a9ylj6 yn6pdk 1xgw3u3 12sl55 i6lm61 yrozc4 wcm3b9 11roh28 1xrcif2 19zti7t llmovp 1k6s4st x3d7mu 2z1av2 jdv8r6 303dsv 1sfd270 1w93ble 1wjrofy 12que9n 1wq5ji8 6r5h9g 1em9dn0 n3qho6 196e80x ahvh1p 15za3hu 10esdhg 1gqn4f3 14qnfp9 1ywp6z 10amkjt 14hlzxo 1g0awmv wqpj7s 480cta 1x0hwqi yis81g 1mbiiww 1glst8y 1dosu51 ybmkt8", "heshe": "h84fsf dhkidp 15obhnd oy2nsv 1lrwo5f 1mj308i 17x693a eygdtr 1rgx3u s7ebjl c48lgl 2cfnvt 1518d5j 1wxz5oh anfj5s t5yilp 1pi2n4m n23yr0 1u8ahg7 1gnbrww ec1a25 jp3yw5 mwo26c b0lqwi q97wcw 12qs1m5 1d0ue2b 1vtvej1 1yvgrri zdljdn o9ohe7 1oemcu1 qlhm4k oliuok 10cnet5", "place": "v1d37t 1mzx504 1d5mbye 1xynut6 1p2yfa1 1vvl7gs 1tlesie 3rrxa2 2e3dsb fj6i5a 1d937pr 1xr79k1 ezzyn3 1b4mwre 1l8xj9f 1o4kzm0 1k707ji wmmleu 1hrjt9q r2hav4 1sh1027 18jmdat 12zc9z4 1kt7tvr 1dn6geg 1r2yqb8 utsy2w 1epxja8 1fpky6s v5goxs 1g3jyml wojcix 1xmpw51", "oil": "1pv9v4j fntr34 xc9n72 1mcczp0 a6ex75 14j4x6z 1jme4e3 1itmtg4 spxrw ca2kiy hnpqyp 1y7ojdt 1ntdvvn ucm3iu pmmfl1 oedkgn hefjxc 1kfkm3l aj3lls 13is1v8 jmtmns 1vv0ic7 d9qgdn 14tti7v dbwqvf fjcb4u btvis8 1br175v pk5yob 1bzrj4g 1hapxnh 1dnsw6p 196i61r 5jol17 196s8p5 lpy95n 2tan72", "exp": "p8m2sh 1ysu0t0 3e4uva 1wdoltb 1is1td 1xr6yjw rq1etc 17iqdtw uwcpov 1kn2gkr 14is4ay 1fr3wmd 1r7a46k 1ku476z 12y6gfq 1s38mkv rr8qvq n02eu4 2r39kt yvdv2d", "ring": "ty4b14 151v3wu lua3hc 1g5xz70 oiw2dp c8xvvd 1xl03g1 6qvwd3 113fgea nedr0r wo1q6u xfsdr9 ng2mj3 1so3r9n 7g7bm8 1yh9ac6 kvllpl 1061nyo 1iflgh2 1q3bzl gory3s 1113gt6 dmbdi3 1xwo6ev 16zc0yw w8vegq 192jol9 wx98zm 11gzwey ygpnny 1oeh0xz 1wh7wkz 1r8dk5z 1x99k7 1r0l71y 1fwxgf4", "bella": "irrg87 1rjdaze hllsvk 1aigy2s 179pvg yxq8tu 15gq70g mpf30z 1i54up4 19oyahu urrrsi 19i4mg8 1lfpz12 1l3dxpr 6ek5s3 nw3gfg itp00z 1hiknn5 18krvwj 177fwrk lmolhz icjf4c 1xuq1l2 15i2on8 1a1q66j ne9dyh 1am3pbv u58e69 17m5uy6 8jclau cfz1nr 11iweqv udqau4 17csscv", "memory": "ltkg3h rtqetw 82xvg8 1l5iu9o 384lvh kshjru", "exam": "198iqzz d359j 1oj9yk4 6sej2x 1v43ru1 108r0vw 1rvldyg unqni4 16bgy5d uubspq 14qodbn 10rnaks 1dhrdhv rmfdxc iwekxq 1gtqw1k 1b6ntzp 1y2wlax 1dbqv9l sat86k r3tu5x 1kdggzn 1tpf3yu"}, VOICE_V = 'a7e34374';
 // ---------- ציורים: כל ציור הוא SVG בגודל 100x100 ----------
 const S = {}; // שם -> תוכן SVG
 S.ring = `<ellipse cx="50" cy="92" rx="26" ry="4" fill="#0002"/><circle cx="50" cy="62" r="25" fill="none" stroke="#f0a818" stroke-width="10"/><path d="M29 74a25 25 0 0 0 44-2" fill="none" stroke="#c97e08" stroke-width="5"/><path d="M34 47a22 22 0 0 1 10-7" fill="none" stroke="#ffe9a0" stroke-width="4" stroke-linecap="round"/><path d="M33 20h34l9 11-26 21-26-21z" fill="#7fe0f2"/><path d="M50 52 40 31h20z" fill="#c9f6ff"/><path d="M50 52 60 31h16z" fill="#36b4d3"/><path d="M33 20l7 11 10-11 10 11 7-11z" fill="#e8fcff"/>`;
@@ -405,6 +406,33 @@ const GENERAL = ['בְּכָל תַּחֲנָה בַּמַּפָּה יֵשׁ מ
 const MARKS = [['אָ', 'קָמָץ', AA], ['אַ', 'פַּתָּח', AA], ['אֵ', 'צֵירֵי', EH], ['אֶ', 'סֶגּוֹל', EH]];
 S.bulb = `<path d="M50 6c20 0 32 14 32 31 0 14-9 20-13 31H31c-4-11-13-17-13-31C18 20 30 6 50 6z" fill="#ffd23f"/><path d="M62 9c13 5 20 16 20 28 0 14-9 20-13 31H56c6-18 16-36 6-59z" fill="#f5b21c"/><path d="M33 72h34v8H33zM36 83h28l-6 10H42z" fill="#7a8b96"/><path d="M42 66 38 42l12 8 12-8-4 24" fill="none" stroke="#c07f10" stroke-width="3.500"/>`;
 
+// ---------- משפטים קבועים של הממשק ----------
+const U = {
+  locked: 'קֹדֶם מְסַיְּמִים עוֹד תַּחֲנוֹת.', memory: 'מִצְאִי זוּגוֹת: צִיּוּר וּמִלָּה.',
+  find: 'מִצְאִי אֶת הַמִּלִּים בַּתִּפְזֹרֶת. גַּרְרִי אֶצְבַּע מֵהָאוֹת הָרִאשׁוֹנָה עַד הָאַחֲרוֹנָה.',
+  story: 'קִרְאִי אֶת הַסִּפּוּר. צָרִיךְ עֶזְרָה? לַחֲצִי עַל שׁוּרָה.',
+  first: 'הַשֵּׁם מַתְחִיל בְּצֵרוּף אַחֵר. נַסִּי שׁוּב.', next: 'הַצֵּרוּף הַבָּא הוּא אַחֵר. אִמְרִי אֶת הַשֵּׁם לְאַט, צֵרוּף אַחֲרֵי צֵרוּף.',
+};
+const mixAsk = ([, , , a, b]) => `הַשְׁעָרָה: מָה יִקְרֶה כְּשֶׁנְּעַרְבֵּב ${a} ${b[0] == 'מ' ? 'וּ' : 'וְ'}${b}?`;
+const mixTell = ([, , mix, a, b]) => mix ? `${a} וּ${b} הִתְעַרְבְּבוּ!` : 'הַשֶּׁמֶן לֹא הִתְעַרְבֵּב. הוּא קַל יוֹתֵר, לָכֵן הוּא צָף לְמַעְלָה!';
+
+// ---------- כל מה שמוקרא במשחק, לפי קבוצות (משמש ליצירת קבצי הקול ולבדיקה) ----------
+function allLines() {
+  const G = {}, add = (g, ...t) => { for (const x of t.flat(9)) if (x) (G[g] ||= new Set()).add(x); };
+  const Q = (g, list) => list.forEach(q => {
+    const n = q.t == 'houses' ? HOUSES.length : q.o?.length || 0, right = q.t == 'houses' ? q.a : q.ai || 0;
+    add(g, q.q, q.h, q.why, q.t == 'houses' || q.o ? q.word || q.big : q.word, Object.values(q.bad || {}));
+    if (typeof q.no == 'function') for (let i = 0; i < n; i++) if (i != right) add(g, q.no(i));
+    if (q.t == 'mix') add(g, mixAsk(q.e), mixTell(q.e));
+  });
+  add('ui', Object.values(U), GENERAL[0], GENERAL[1].map(e => e[2]), MARKS.map(m => `${m[1]}. ${m[2]}`));
+  Q('houses', qSort); Q('count', [...qCount, SOUND]); Q('names', names); Q('fill', qFill); Q('find', qStem); Q('who', qWho); Q('heshe', qHe); Q('place', qPlace); Q('oil', qOil); Q('exp', qExp); Q('ring', qRing); Q('bella', qBella);
+  add('ring', RING); add('bella', BELLA); add('oil', OIL.map(x => x[1])); add('find', FIND.map(f => f[0]));
+  add('memory', WORDS.map(w => w[1])); add('exam', 'אֵיזוֹ מִלָּה מַתְאִימָה לַצִּיּוּר?', 'קִרְאִי אֶת הַמִּלָּה וּמִצְאִי אֶת הַצִּיּוּר.', WORDS.map(w => `כָּתוּב כָּאן ${w[1]}.`));
+  for (const s of ST) { add(s.id, HELP[s.id][0], HELP[s.id][1].map(e => e[2])); s.qs().forEach(q => (q.t == 'memory' || q.t == 'find') && add(s.id, q.h)); }
+  return Object.fromEntries(Object.entries(G).map(([g, s]) => [g, [...s]]));
+}
+
 // ---------- מצב שמור ----------
 const $ = s => document.querySelector(s), app = $('#app');
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -426,7 +454,7 @@ st = mend(read(KEY) || read(KEY + '-copy')); // אם השמירה הראשית �
 const save = () => { try { const s = JSON.stringify(st); localStorage.setItem(KEY, s); localStorage.setItem(KEY + '-copy', s); saved = localStorage.getItem(KEY) == s; } catch (e) { saved = false; } };
 save(); try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {} // מבקשים מהדפדפן לא למחוק
 // קוד גיבוי: להעברת ההתקדמות לדפדפן או למכשיר אחר
-const pack = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(st))));
+const encode = () => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(st))));
 const unpack = c => { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/\s/g, '')), x => x.charCodeAt(0)))); if (!o || !Number.isFinite(o.gems) || !o.stars) throw 0; return mend(o); };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -437,19 +465,24 @@ let ac; const tone = (f, t = 0, d = .14, type = 'triangle', v = .16) => {
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state == 'suspended') ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); } catch (e) {}
 };
 const ding = () => { tone(660); tone(990, .1, .25); }, bonk = () => tone(200, 0, .2, 'sine', .2), tap = () => tone(520, 0, .06), fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .3));
-let voice = null, cloud = null;
-const syn = window.speechSynthesis;
-const findVoice = () => { try { voice = syn.getVoices().find(v => /^(he|iw)/i.test(v.lang)) || null; } catch (e) {} document.body.classList.toggle('novoice', !voice && !cloud); };
-if (syn) { findVoice(); syn.addEventListener?.('voiceschanged', findVoice); } else document.body.classList.add('novoice');
-try { window.claude?.use?.('tts').then(t => { cloud = t; findVoice(); }, () => {}); } catch (e) {}
-function say(text, auto) {
-  if (st.mute && auto) return Promise.resolve();
-  text = text.replace(/־/g, ' ');
-  if (voice) return new Promise(r => { syn.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = .85; u.onend = u.onerror = r; syn.speak(u); });
-  if (cloud && !auto) return cloud.speak(text, { language: 'he', rate: .85 }).catch(() => {});
-  return Promise.resolve();
+// הקראה מקבצי קול: audio/<קבוצה>.js נטען כשצריך. VOICE (נוצר ב-build) אומר איזו הקלטה נמצאת בכל קבוצה
+const VO = window.VO = window.VO || {}, inPack = {}, packs = {}, player = new Audio();
+for (const g in VOICE) for (const i of VOICE[g].split(' ')) inPack[i] = g;
+const lineId = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(36); };
+const pack = g => packs[g] ||= new Promise(ok => {
+  if (VO[VOICE[g].split(' ')[0]]) return ok(); const s = document.createElement('script'); s.src = `audio/${g}.js?${VOICE_V}`; s.onload = ok;
+  s.onerror = () => { s.remove(); delete packs[g]; ok(); }; document.head.append(s); // נכשל (אין רשת)? ננסה שוב בפעם הבאה
+});
+let turn = 0; const hush = () => { turn++; player.pause(); };
+const clip = i => new Promise(r => { player.onended = player.onerror = r; player.src = 'data:audio/mpeg;base64,' + VO[i]; player.play().catch(r); });
+async function say(text, auto) {
+  if (st.mute && auto) return; hush(); const me = turn;
+  for (const t of [text].flat()) { const i = lineId(t); if (!inPack[i]) { console.warn('אין הקלטה: ' + t); continue; } if (!VO[i]) await pack(inPack[i]); if (me != turn) return; if (VO[i]) await clip(i); if (me != turn) return; }
 }
-const hush = () => { try { syn?.cancel(); cloud?.stop(); } catch (e) {} };
+// הנגיעה הראשונה "פותחת" את הנגן, כדי שהקראה אוטומטית תעבוד גם באייפון
+addEventListener('pointerup', () => { if (player.src) return; player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; player.play().catch(() => {}); }, { once: true, capture: true });
+// טוענים הכול ברקע, כדי שההקראה תעבוד גם כשהרשת נופלת בדרך
+setTimeout(async () => { for (const g in VOICE) await pack(g); }, 2500);
 const SPK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg>`;
 const spk = t => `<button class="spk" data-say="${esc(t)}" aria-label="הַקְשִׁיבִי">${SPK}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
@@ -489,14 +522,14 @@ function home() {
   ${ST.map((s, i) => { const lock = s.exam && doneCount() < NEED, n = st.stars[s.id] || 0; return `<button class="stop ${i == next ? 'next' : ''} ${lock ? 'lock' : ''} ${n ? 'done' : ''}" data-i="${i}" style="left:${pt[i][0] / W * 100}%;top:${pt[i][1] / h * 100}%"><span class="disc">${P(s.pic)}</span><b>${s.n}</b><span class="stars">${lock ? `עוֹד ${NEED - doneCount()} תַּחֲנוֹת` : starRow(n)}</span></button>`; }).join('')}</div>
   <p class="foot"><button id="parents">להורים: התקדמות ומילים לחזרה</button></p></main>
   <nav class="dock"><button id="sprint" class="big coral">${P('sun')}<span>מֵרוֹץ דַּקָּה</span></button><button id="room" class="big teal">${P('bear')}<span>הַחֶדֶר שֶׁלִּי</span></button></nav>`);
-  app.querySelectorAll('.stop').forEach(b => b.onclick = () => { tap(); const s = ST[b.dataset.i]; if (b.classList.contains('lock')) { say('קֹדֶם מְסַיְּמִים עוֹד תַּחֲנוֹת'); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); } else play(s); });
+  app.querySelectorAll('.stop').forEach(b => b.onclick = () => { tap(); const s = ST[b.dataset.i]; if (b.classList.contains('lock')) { say(U.locked); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); } else play(s); });
   $('#how').onclick = () => { tap(); help(); }; $('#sprint').onclick = sprint; $('#room').onclick = room; $('#parents').onclick = parents;
   $('#mute').onclick = e => { st.mute = !st.mute; save(); hush(); e.currentTarget.setAttribute('aria-pressed', !st.mute); };
 }
 
 // ---------- מהלך תחנה ----------
 let run = null, lastQ = '';
-function play(s) { const qs = s.qs(); run = { s, qs, i: 0, n: qs.length, asked: 0, first: 0, gems: 0, wrongs: [], exam: !!s.exam }; lastQ = ''; step(); }
+function play(s) { const qs = s.qs(); if (VOICE[s.id]) pack(s.id); run = { s, qs, i: 0, n: qs.length, asked: 0, first: 0, gems: 0, wrongs: [], exam: !!s.exam }; lastQ = ''; step(); }
 function frame(inner) {
   const pct = run.sprint ? 0 : Math.round(run.i / run.qs.length * 100);
   screen('play' + (run.exam ? ' exam' : ''), `<div class="top"><button id="quit" class="round" aria-label="חֲזָרָה לַמַּפָּה">${X}</button>${run.sprint ? '' : `<button id="how" class="round q" aria-label="אֵיךְ עוֹשִׂים?">?</button>`}${run.sprint ? `<b class="clock" id="clock">60</b>` : `<div class="prog" role="progressbar" aria-valuenow="${pct}"><i style="width:${Math.max(6, pct)}%"></i></div>`}${gemChip()}</div><section class="card">${inner}<div id="tip" role="status"></div>${run.q?.h && !run.exam && !run.sprint ? `<button id="hint">${BULB}<span>רֶמֶז</span></button>` : ''}</section><div id="cheer" role="status"></div>`);
@@ -535,7 +568,7 @@ function finish(q, tries, word) {
   // אחרי תשובה נכונה: ההסבר נשאר עד שלוחצים "הלאה"
   $('#cheer').className = ''; const d = document.createElement('div'); d.className = 'why'; d.setAttribute('role', 'status');
   d.innerHTML = `<div><b class="yay">${CH[Math.random() * CH.length | 0]} <span dir="ltr">+${g}</span></b><div class="what">${spk(why)}<p>${why}</p></div><button class="go">הָלְאָה</button></div>`;
-  app.append(d); d.querySelector('.go').onclick = () => { tap(); next(); }; later(() => say((w && !why.includes(w) ? w + '. ' : '') + why, true), 350);
+  app.append(d); d.querySelector('.go').onclick = () => { tap(); next(); }; later(() => say(w && !why.includes(w) ? [w, why] : why, true), 350);
 }
 function step() { if (run.i >= run.qs.length) return results(); render(run.qs[run.i]); }
 function render(q) { run.q = q; run.act = null; ({ houses: tHouses, build: tBuild, multi: tMulti, memory: tMemory, find: tFind, story: tStory, slides: tSlides, mix: tMix }[q.t] || tChoose)(q); }
@@ -569,7 +602,7 @@ function tBuild(q) {
   frame(`${ask(q.q)}${q.pic ? `<div class="scene small">${P(q.pic)}</div>` : ''}<div class="slots ${q.tall ? 'tall' : ''} ${q.pics ? 'pslots' : ''}">${T.map((_, i) => `<span class="slot">${q.tall || q.pics ? i + 1 : ''}</span>`).join('')}</div><div class="tiles ${q.tall ? 'tall' : ''} ${q.pics ? 'ptiles' : ''}">${ix.map(i => `<button class="tile" data-k="${i}">${inner(T[i])}</button>`).join('')}</div>`);
   const slots = app.querySelectorAll('.slot');
   const put = b => { slots[k].innerHTML = inner(T[k]); slots[k].classList.add('full'); b.disabled = true; b.classList.add('used'); k++; tap(); if (k == T.length) { finish(q, tries, q.word); } };
-  app.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (T[b.dataset.k] == T[k]) put(b); else { tries++; bonk(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); tip(q.tall || q.pics ? q.h : k ? `אַחֲרֵי ${T.slice(0, k).join('')} לֹא בָּא ${T[b.dataset.k]}.` : `הַשֵּׁם לֹא מַתְחִיל בַּצֵּרוּף ${T[b.dataset.k]}.`, true); } });
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => { if (T[b.dataset.k] == T[k]) put(b); else { tries++; bonk(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); tip(q.tall || q.pics ? q.h : k ? U.next : U.first, true); } });
   let hints = 0; if (!q.tall && !q.pics) run.act = () => { if (!hints++) return; tries++; const b = [...app.querySelectorAll('.tile')].find(b => !b.disabled && T[b.dataset.k] == T[k]); if (b) put(b); };
   autoAsk(q.q);
 }
@@ -581,16 +614,16 @@ function tMulti(q) {
 }
 function tMemory(q) {
   const w = pick(WORDS, 6), cs = shuf(w.flatMap(x => [[x[0], P(x[0]), x[1]], [x[0], `<b>${x[1]}</b>`, x[1]]])); let open = [], found = 0, moves = 0;
-  frame(`${ask('מִצְאִי זוּגוֹת: צִיּוּר וּמִלָּה.')}<div class="mem">${cs.map((c, i) => `<button class="mc" data-i="${i}" aria-label="קלף"><span class="bk"></span><span class="fr">${c[1]}</span></button>`).join('')}</div>`);
+  frame(`${ask(U.memory)}<div class="mem">${cs.map((c, i) => `<button class="mc" data-i="${i}" aria-label="קלף"><span class="bk"></span><span class="fr">${c[1]}</span></button>`).join('')}</div>`);
   app.querySelectorAll('.mc').forEach(b => b.onclick = () => {
     if (open.length > 1 || b.classList.contains('on')) return; b.classList.add('on'); tap(); open.push(b); if (open.length < 2) return; moves++;
     const [x, y] = open.map(o => cs[o.dataset.i]);
     if (x[0] == y[0]) { open.forEach(o => o.classList.add('ok')); open = []; found++; addGems(8); run.gems += 8; ding(); say(x[2], true); if (found == 6) { confetti(); finish(q, moves <= 13 ? 0 : 1); if (moves > 13 && moves <= 20) run.first += .7; } }
     else later(() => { open.forEach(o => o.classList.remove('on')); open = []; }, 1000);
-  }); run.act = () => { if (open.length) return; const m = [...app.querySelectorAll('.mc:not(.on)')]; open = [0, 0]; m.forEach(b => b.classList.add('on')); later(() => { m.forEach(b => b.classList.remove('on')); open = []; }, 1800); }; autoAsk('מִצְאִי זוּגוֹת: צִיּוּר וּמִלָּה.');
+  }); run.act = () => { if (open.length) return; const m = [...app.querySelectorAll('.mc:not(.on)')]; open = [0, 0]; m.forEach(b => b.classList.add('on')); later(() => { m.forEach(b => b.classList.remove('on')); open = []; }, 1800); }; autoAsk(U.memory);
 }
 function tFind(q) {
-  const Q = 'מִצְאִי אֶת הַמִּלִּים בַּתִּפְזֹרֶת. גַּרְרִי אֶצְבַּע מֵהָאוֹת הָרִאשׁוֹנָה עַד הָאַחֲרוֹנָה.'; let left = FIND.length, start = null, down = null, cur = null, hints = 0;
+  const Q = U.find; let left = FIND.length, start = null, down = null, cur = null, hints = 0;
   frame(`${ask(Q)}<div class="grid">${GRID.map((r, y) => r.map((l, x) => `<span class="c" data-y="${y}" data-x="${x}">${l}</span>`).join('')).join('')}</div><ul class="bank">${FIND.map(f => `<li>${f[0]}</li>`).join('')}</ul>`);
   const G = $('.grid'), cell = (y, x) => G.children[y * 9 + x], done = new Set();
   const cells = f => Array.from({ length: f[4] }, (_, i) => f[3] == 'h' ? cell(f[1], f[2] + i) : cell(f[1] + i, f[2]));
@@ -606,7 +639,7 @@ function tFind(q) {
   autoAsk(Q);
 }
 function tStory(q) {
-  const Q = 'קִרְאִי אֶת הַסִּפּוּר. צָרִיךְ עֶזְרָה? לַחֲצִי עַל שׁוּרָה.'; let stop = false;
+  const Q = U.story;
   frame(`${ask(Q)}<div class="story"><div class="sp">${P(q.pic)}</div><h3>${q.title}</h3>${q.lines.map(l => `<button class="ln">${l}</button>`).join('')}</div><button class="go">קָרָאתִי!</button>`);
   app.querySelectorAll('.ln').forEach((b, i) => b.onclick = () => { app.querySelectorAll('.ln').forEach(x => x.classList.remove('on')); b.classList.add('on'); say(q.lines[i]); });
   $('.go').onclick = () => { hush(); run.n--; addGems(15); run.gems += 15; ding(); run.i++; step(); }; autoAsk(Q);
@@ -617,14 +650,14 @@ function tSlides(q) {
 // ניסוי: קודם משערים, אחר כך מוזגים ורואים
 const COL = { water: '#6cc8ee', juice: '#ff9a2e', oil: '#d3cf2f' };
 function tMix(q) {
-  const [a, b, mix, an, bn] = q.e, Q = `הַשְׁעָרָה: מָה יִקְרֶה כְּשֶׁנְּעַרְבֵּב ${an} ${bn[0] == 'מ' ? 'וּ' : 'וְ'}${bn}?`;
+  const [a, b, mix] = q.e, Q = mixAsk(q.e);
   const lower = a == 'oil' ? b : a, blend = '#ffc27a', heavy = COL[lower];
   frame(`${ask(Q)}<div class="lab">${P(a, 'bot')}<svg class="glass" viewBox="0 0 100 120" aria-label="כוס"><path d="M18 8h64l-8 106H26z" fill="#eafaff" stroke="#9fd3e2" stroke-width="3"/><clipPath id="cg"><path d="M20 10h60l-7.500 102h-45z"/></clipPath><g clip-path="url(#cg)"><rect class="l1" x="10" y="114" width="80" height="60" fill="${heavy}"/><rect class="l2" x="10" y="114" width="80" height="30" fill="${mix ? COL[b] : COL.oil}"/><g class="bub" fill="${mix ? '#fff' : COL.oil}">${[30, 42, 54, 66, 72, 36].map((x, i) => `<circle cx="${x}" cy="${72 + i * 6}" r="${3 + i % 3}"/>`).join('')}</g></g></svg>${P(b, 'bot')}</div><div class="opts long"><button class="opt" data-k="1">מִתְעַרְבְּבִים</button><button class="opt" data-k="0">לֹא מִתְעַרְבְּבִים</button></div>`);
   app.querySelectorAll('.opt').forEach(o => o.onclick = () => {
     $('#hint')?.remove(); $('#tip').className = ''; app.querySelectorAll('.opt').forEach(x => x.disabled = true); o.classList.add('pick'); tap(); const ok = +o.dataset.k == mix, L = $('.lab'); L.classList.add('pour'); [0, .2, .4, .6].forEach(t => tone(320 + t * 300, t, .15, 'sine'));
     later(() => { L.classList.add('stir'); }, 1500);
     later(() => { L.classList.add(mix ? 'mixed' : 'split'); if (mix) L.querySelectorAll('rect').forEach(r => r.setAttribute('fill', blend)); }, 3300);
-    later(() => { const t = mix ? `${an} וּ${bn} הִתְעַרְבְּבוּ!` : 'הַשֶּׁמֶן לֹא הִתְעַרְבֵּב. הוּא קַל יוֹתֵר, לָכֵן הוּא צָף לְמַעְלָה!'; $('.opts').outerHTML = `<p class="tale">${ok ? 'הַהַשְׁעָרָה שֶׁלָּךְ נְכוֹנָה!' : 'אֵיזוֹ הַפְתָּעָה!'}<br>${t}</p><button class="go">הָלְאָה</button>`; say(t, true); ding(); addGems(10); run.gems += 10; run.asked++; run.first++; $('.go').onclick = () => { run.i++; step(); }; }, 4000);
+    later(() => { const t = mixTell(q.e); $('.opts').outerHTML = `<p class="tale">${ok ? 'הַהַשְׁעָרָה שֶׁלָּךְ נְכוֹנָה!' : 'אֵיזוֹ הַפְתָּעָה!'}<br>${t}</p><button class="go">הָלְאָה</button>`; say(t, true); ding(); addGems(10); run.gems += 10; run.asked++; run.first++; $('.go').onclick = () => { run.i++; step(); }; }, 4000);
   }); autoAsk(Q);
 }
 
@@ -677,9 +710,9 @@ function room() {
 // ---------- להורים ----------
 function parents() {
   const m = Object.entries(st.miss).sort((a, b) => b[1] - a[1]).slice(0, 15);
-  screen('par', `<div class="top"><button id="quit" class="round" aria-label="חזרה למפה">${X}</button><h1>להורים</h1><span></span></div><section class="card"><p>נצברו ${st.total} יהלומים. ${st.exam ? `הציון הטוב במבחן: ${st.exam}.` : 'המבחן הגדול נפתח אחרי ' + NEED + ' תחנות.'} שיא במרוץ דקה: ${st.best}.</p><h2>כדאי לחזור על</h2>${m.length ? `<ul class="miss">${m.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul>` : '<p>עדיין אין מילים שהתפספסו.</p>'}<h2>התחנות והעמודים בחוברת</h2><ul class="lst">${ST.map(s => `<li><span>${s.n}</span><small>עמ׳ <bdi>${s.pg}</bdi></small><span class="stars">${starRow(st.stars[s.id] || 0)}</span></li>`).join('')}</ul><h2>שמירת ההתקדמות</h2><p>${saved ? 'היהלומים, הכוכבים והחדר נשמרים אחרי כל תשובה, וחוזרים כשפותחים שוב את המשחק באותו דפדפן ובאותו קישור.' : '<b>הדפדפן הזה לא מאפשר לשמור. ייתכן שזו גלישה פרטית. כדאי להעתיק את קוד הגיבוי לפני שסוגרים.</b>'} מחיקת נתוני הגלישה מוחקת גם את ההתקדמות. קוד הגיבוי מעביר אותה לדפדפן או לטלפון אחר.</p><div class="bk2"><button class="reset" id="copy">העתקת קוד גיבוי</button><label for="code">קוד הגיבוי, או קוד להדבקה</label><textarea id="code" rows="3" dir="ltr" spellcheck="false"></textarea><button class="reset" id="load">שחזור מהקוד</button><p id="msg" role="status"></p></div><h2>הסברים והקראה</h2><p>ההקראה עובדת כשיש במכשיר קול בעברית, וכשהצליל פתוח.</p><p>בכל תחנה יש כפתור ? עם הסבר ודוגמאות, ובכל שאלה יש רמז שאינו מוריד יהלומים. רק ברמז השני בהרכבת שמות ובתפזורת המשחק עוזר לפתור, וזה משפיע על הכוכבים.</p><button class="reset" id="reset">התחלה מחדש</button></section>`);
+  screen('par', `<div class="top"><button id="quit" class="round" aria-label="חזרה למפה">${X}</button><h1>להורים</h1><span></span></div><section class="card"><p>נצברו ${st.total} יהלומים. ${st.exam ? `הציון הטוב במבחן: ${st.exam}.` : 'המבחן הגדול נפתח אחרי ' + NEED + ' תחנות.'} שיא במרוץ דקה: ${st.best}.</p><h2>כדאי לחזור על</h2>${m.length ? `<ul class="miss">${m.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul>` : '<p>עדיין אין מילים שהתפספסו.</p>'}<h2>התחנות והעמודים בחוברת</h2><ul class="lst">${ST.map(s => `<li><span>${s.n}</span><small>עמ׳ <bdi>${s.pg}</bdi></small><span class="stars">${starRow(st.stars[s.id] || 0)}</span></li>`).join('')}</ul><h2>שמירת ההתקדמות</h2><p>${saved ? 'היהלומים, הכוכבים והחדר נשמרים אחרי כל תשובה, וחוזרים כשפותחים שוב את המשחק באותו דפדפן ובאותו קישור.' : '<b>הדפדפן הזה לא מאפשר לשמור. ייתכן שזו גלישה פרטית. כדאי להעתיק את קוד הגיבוי לפני שסוגרים.</b>'} מחיקת נתוני הגלישה מוחקת גם את ההתקדמות. קוד הגיבוי מעביר אותה לדפדפן או לטלפון אחר.</p><div class="bk2"><button class="reset" id="copy">העתקת קוד גיבוי</button><label for="code">קוד הגיבוי, או קוד להדבקה</label><textarea id="code" rows="3" dir="ltr" spellcheck="false"></textarea><button class="reset" id="load">שחזור מהקוד</button><p id="msg" role="status"></p></div><h2>הסברים והקראה</h2><p>ההקראה האוטומטית פועלת כשכפתור הצליל במסך הראשי פתוח.</p><p>בכל תחנה יש כפתור ? עם הסבר ודוגמאות, ובכל שאלה יש רמז שאינו מוריד יהלומים. רק ברמז השני בהרכבת שמות ובתפזורת המשחק עוזר לפתור, וזה משפיע על הכוכבים.</p><button class="reset" id="reset">התחלה מחדש</button></section>`);
   $('#quit').onclick = home; const msg = t => { $('#msg').textContent = t; };
-  $('#copy').onclick = () => { const c = $('#code'); c.value = pack(); c.select(); const no = () => msg('הקוד מופיע בתיבה. סמנו אותו והעתיקו.'); try { navigator.clipboard.writeText(c.value).then(() => msg('הקוד הועתק. שמרו אותו, למשל בהודעה לעצמכם.'), no); } catch (e) { no(); } };
+  $('#copy').onclick = () => { const c = $('#code'); c.value = encode(); c.select(); const no = () => msg('הקוד מופיע בתיבה. סמנו אותו והעתיקו.'); try { navigator.clipboard.writeText(c.value).then(() => msg('הקוד הועתק. שמרו אותו, למשל בהודעה לעצמכם.'), no); } catch (e) { no(); } };
   let ready = ''; $('#load').onclick = () => { const v = $('#code').value.trim(); let o; try { o = unpack(v); } catch (e) { return msg('הקוד לא תקין. ודאו שהועתק כולו.'); } if (ready != v) { ready = v; return msg(`בקוד יש ${o.gems} יהלומים. השחזור יחליף את ההתקדמות שכאן (${st.gems} יהלומים). לחצו שוב לאישור.`); } st = o; save(); home(); };
   let sure = 0; $('#reset').onclick = e => { if (!sure++) { e.target.textContent = 'למחוק את כל ההתקדמות? לחצו שוב לאישור'; return; } st = { ...FRESH(), mute: st.mute }; save(); home(); };
 }
