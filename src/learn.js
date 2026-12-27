@@ -105,3 +105,30 @@ const GENERAL = ['בְּכָל תַּחֲנָה בַּמַּפָּה יֵשׁ מ
   ['diamond', 'יַהֲלוֹמִים', 'מְקַבְּלִים עַל תְּשׁוּבוֹת, וְקוֹנִים בָּהֶם דְּבָרִים לַחֶדֶר שֶׁלִּי.'], ['star', 'כּוֹכָבִים', 'עַד שְׁלוֹשָׁה בְּכָל תַּחֲנָה. אֶפְשָׁר לַחֲזֹר וּלְשַׂחֵק שׁוּב.'], ['bulb', 'רֶמֶז', 'לֹא בְּטוּחָה? לַחֲצִי עַל הַנּוּרָה. זֶה לֹא מוֹרִיד יַהֲלוֹמִים.'], ['sun', 'מֵרוֹץ דַּקָּה', 'עוֹנִים עַל כַּמָּה שֶׁיּוֹתֵר שְׁאֵלוֹת בְּדַקָּה אַחַת.'], ['medal', 'הַמִּבְחָן הַגָּדוֹל', 'נִפְתָּח אַחֲרֵי שֵׁשׁ תַּחֲנוֹת.']]];
 const MARKS = [['אָ', 'קָמָץ', AA], ['אַ', 'פַּתָּח', AA], ['אֵ', 'צֵירֵי', EH], ['אֶ', 'סֶגּוֹל', EH]];
 S.bulb = `<path d="M50 6c20 0 32 14 32 31 0 14-9 20-13 31H31c-4-11-13-17-13-31C18 20 30 6 50 6z" fill="#ffd23f"/><path d="M62 9c13 5 20 16 20 28 0 14-9 20-13 31H56c6-18 16-36 6-59z" fill="#f5b21c"/><path d="M33 72h34v8H33zM36 83h28l-6 10H42z" fill="#7a8b96"/><path d="M42 66 38 42l12 8 12-8-4 24" fill="none" stroke="#c07f10" stroke-width="3.500"/>`;
+
+// ---------- משפטים קבועים של הממשק ----------
+const U = {
+  locked: 'קֹדֶם מְסַיְּמִים עוֹד תַּחֲנוֹת.', memory: 'מִצְאִי זוּגוֹת: צִיּוּר וּמִלָּה.',
+  find: 'מִצְאִי אֶת הַמִּלִּים בַּתִּפְזֹרֶת. גַּרְרִי אֶצְבַּע מֵהָאוֹת הָרִאשׁוֹנָה עַד הָאַחֲרוֹנָה.',
+  story: 'קִרְאִי אֶת הַסִּפּוּר. צָרִיךְ עֶזְרָה? לַחֲצִי עַל שׁוּרָה.',
+  first: 'הַשֵּׁם מַתְחִיל בְּצֵרוּף אַחֵר. נַסִּי שׁוּב.', next: 'הַצֵּרוּף הַבָּא הוּא אַחֵר. אִמְרִי אֶת הַשֵּׁם לְאַט, צֵרוּף אַחֲרֵי צֵרוּף.',
+};
+const mixAsk = ([, , , a, b]) => `הַשְׁעָרָה: מָה יִקְרֶה כְּשֶׁנְּעַרְבֵּב ${a} ${b[0] == 'מ' ? 'וּ' : 'וְ'}${b}?`;
+const mixTell = ([, , mix, a, b]) => mix ? `${a} וּ${b} הִתְעַרְבְּבוּ!` : 'הַשֶּׁמֶן לֹא הִתְעַרְבֵּב. הוּא קַל יוֹתֵר, לָכֵן הוּא צָף לְמַעְלָה!';
+
+// ---------- כל מה שמוקרא במשחק, לפי קבוצות (משמש ליצירת קבצי הקול ולבדיקה) ----------
+function allLines() {
+  const G = {}, add = (g, ...t) => { for (const x of t.flat(9)) if (x) (G[g] ||= new Set()).add(x); };
+  const Q = (g, list) => list.forEach(q => {
+    const n = q.t == 'houses' ? HOUSES.length : q.o?.length || 0, right = q.t == 'houses' ? q.a : q.ai || 0;
+    add(g, q.q, q.h, q.why, q.t == 'houses' || q.o ? q.word || q.big : q.word, Object.values(q.bad || {}));
+    if (typeof q.no == 'function') for (let i = 0; i < n; i++) if (i != right) add(g, q.no(i));
+    if (q.t == 'mix') add(g, mixAsk(q.e), mixTell(q.e));
+  });
+  add('ui', Object.values(U), GENERAL[0], GENERAL[1].map(e => e[2]), MARKS.map(m => `${m[1]}. ${m[2]}`));
+  Q('houses', qSort); Q('count', [...qCount, SOUND]); Q('names', names); Q('fill', qFill); Q('find', qStem); Q('who', qWho); Q('heshe', qHe); Q('place', qPlace); Q('oil', qOil); Q('exp', qExp); Q('ring', qRing); Q('bella', qBella);
+  add('ring', RING); add('bella', BELLA); add('oil', OIL.map(x => x[1])); add('find', FIND.map(f => f[0]));
+  add('memory', WORDS.map(w => w[1])); add('exam', 'אֵיזוֹ מִלָּה מַתְאִימָה לַצִּיּוּר?', 'קִרְאִי אֶת הַמִּלָּה וּמִצְאִי אֶת הַצִּיּוּר.', WORDS.map(w => `כָּתוּב כָּאן ${w[1]}.`));
+  for (const s of ST) { add(s.id, HELP[s.id][0], HELP[s.id][1].map(e => e[2])); s.qs().forEach(q => (q.t == 'memory' || q.t == 'find') && add(s.id, q.h)); }
+  return Object.fromEntries(Object.entries(G).map(([g, s]) => [g, [...s]]));
+}

@@ -34,7 +34,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .clock{font-size:30px;color:#fff}.clock.hot{color:var(--sun);animation:beat 1s infinite}
 .card{background:#fffaf0;border-radius:26px;padding:18px 16px 22px;max-width:620px;margin:auto;display:grid;gap:16px;justify-items:center;box-shadow:0 7px 0 #0002}
 .ask{font-size:20px;font-weight:600;line-height:1.400;display:flex;gap:12px;align-items:center;justify-self:stretch}
-.spk{width:46px;height:46px;border-radius:50%;background:var(--coral);color:#fff;flex:none;display:grid;place-items:center}.spk svg{width:26px;height:26px}.spk.wide{width:auto;display:flex;gap:8px;padding:0 18px;border-radius:23px;color:#fff;background:#c9333d}.novoice .spk{display:none}
+.spk{width:46px;height:46px;border-radius:50%;background:var(--coral);color:#fff;flex:none;display:grid;place-items:center}.spk svg{width:26px;height:26px}.spk.wide{width:auto;display:flex;gap:8px;padding:0 18px;border-radius:23px;color:#fff;background:#c9333d}
 .scene{width:min(38vw,170px);height:min(38vw,170px);position:relative}.scene.small{width:104px;height:104px}.scene.xl{width:min(48vw,210px);height:min(48vw,210px)}
 .num{position:absolute;inset:-6px -14px auto auto;background:var(--sun);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px}
 .word{font-size:clamp(46px,14vw,64px);line-height:1.450;font-weight:500;text-align:center}.word.sent{font-size:clamp(26px,7.200vw,34px);line-height:1.600}
