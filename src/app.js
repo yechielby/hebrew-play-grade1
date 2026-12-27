@@ -2,14 +2,16 @@
 const $ = s => document.querySelector(s), app = $('#app');
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEY = 'ring-journey-1';
-const FRESH = () => ({ gems: 0, total: 0, stars: {}, own: [], pos: {}, best: 0, exam: 0, name: '', mute: false, miss: {} });
+const FRESH = () => ({ gems: 0, total: 0, stars: {}, own: [], pos: {}, best: 0, exam: 0, name: '', mute: false, miss: {}, rv: 2 });
+// מיקומים (באחוזים) מהחדר הקטן, 400×380, עוברים לחדר הגדול, 400×540: מה שעל המיטה, השטיח והחלון נשאר עליהם
+const grow = ([x, y]) => { const u = y * 3.8; return [x, (u >= 150 ? u + 130 : x > 53 ? (u < 115 ? 90 : 185) : u + 20) / 5.4]; };
 // ממזג שמירה (גם מגרסה ישנה) לתוך מצב תקין, ומתעלם מערכים פגומים
 function mend(o) {
   const f = FRESH(); if (!o || typeof o != 'object') return f; const n = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0, obj = v => v && typeof v == 'object' && !Array.isArray(v) ? v : {};
   for (const k of ['gems', 'total', 'best', 'exam']) f[k] = n(o[k]);
   for (const s of ST) { const v = Math.min(3, n(obj(o.stars)[s.id])); if (v) f.stars[s.id] = v; }
   f.own = ITEMS.map(i => i[0]).filter(i => Array.isArray(o.own) && o.own.includes(i));
-  for (const i of f.own) { const v = obj(o.pos)[i]; if (Array.isArray(v) && v.length == 2 && v.every(Number.isFinite)) f.pos[i] = v; }
+  for (const i of f.own) { const v = obj(o.pos)[i]; if (Array.isArray(v) && v.length == 2 && v.every(Number.isFinite)) f.pos[i] = o.rv >= 2 ? v : grow(v); }
   for (const [k, v] of Object.entries(obj(o.miss)).slice(0, 200)) if (n(v)) f.miss[k] = n(v);
   f.name = String(o.name || '').slice(0, 20); f.mute = !!o.mute; return f;
 }
@@ -256,18 +258,23 @@ function sprintEnd() {
 }
 
 // ---------- החדר ----------
+// משטחים שאפשר להניח עליהם: מ-x, עד x, גובה המשטח (ביחידות הציור)
+const TOPS = [[212, 396, 122], [212, 396, 218], [24, 192, 296]], FLOAT = ['balloon', 'kite'];
 function room() {
-  tap(); const at = i => st.pos[i] || [15 + (ITEMS.findIndex(x => x[0] == i) * 29) % 70, 78];
+  tap(); const at = i => st.pos[i] || [15 + (ITEMS.findIndex(x => x[0] == i) * 29) % 70, 82];
   screen('room', `<div class="top"><button id="quit" class="round" aria-label="חֲזָרָה לַמַּפָּה">${X}</button><h1>הַחֶדֶר שֶׁלִּי</h1>${gemChip()}</div>
-  <div class="stage"><svg viewBox="0 0 400 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="260" fill="#ffc4a8"/><path d="M0 0h400v14H0z" fill="#fff"/><path d="M0 250h400v130H0z" fill="#d99a63"/><path d="M0 284h400M0 324h400" stroke="#c4834c" stroke-width="3"/><rect y="244" width="400" height="10" fill="#fff"/><rect x="38" y="40" width="150" height="120" rx="8" fill="#fff"/><rect x="48" y="50" width="130" height="100" fill="#a5e6f2"/><circle cx="146" cy="76" r="15" fill="#ffd23f"/><path d="M48 108h130v42H48z" fill="#22aeb4"/><path d="M48 138c40-12 80-8 130 2v10H48z" fill="#f6d28a"/><path d="M113 50v100" stroke="#fff" stroke-width="6"/><path d="M30 34h166v10H30z" fill="#12a5a8"/><path d="M32 44h26c4 40-6 90-24 122zM194 44h-26c-4 40 6 90 24 122z" fill="#ff7d7f"/><g><rect x="222" y="150" width="172" height="80" rx="14" fill="#a8623a"/><rect x="214" y="206" width="186" height="66" rx="10" fill="#fff"/><path d="M214 226h186v46H214z" fill="#12a5a8"/><path d="M214 226h186v10H214z" fill="#7bd6d2"/><rect x="238" y="184" width="62" height="32" rx="12" fill="#fff6e4"/><rect x="314" y="184" width="62" height="32" rx="12" fill="#fff6e4"/><path d="M222 272h10v18h-10zM380 272h10v18h-10z" fill="#7c4a2d"/></g><ellipse cx="130" cy="334" rx="110" ry="30" fill="#ffe4b3"/><ellipse cx="130" cy="334" rx="84" ry="21" fill="none" stroke="#ff5a5f" stroke-width="5"/></svg>
+  <div class="stage"><svg viewBox="0 0 400 540" aria-hidden="true"><rect width="400" height="390" fill="#ffc4a8"/><path d="M0 0h400v14H0z" fill="#fff"/><path d="M0 380h400v160H0z" fill="#d99a63"/><path d="M0 418h400M0 462h400M0 506h400" stroke="#c4834c" stroke-width="3"/><rect y="374" width="400" height="10" fill="#fff"/><g transform="translate(0 20)"><rect x="38" y="40" width="150" height="120" rx="8" fill="#fff"/><rect x="48" y="50" width="130" height="100" fill="#a5e6f2"/><circle cx="146" cy="76" r="15" fill="#ffd23f"/><path d="M48 108h130v42H48z" fill="#22aeb4"/><path d="M48 138c40-12 80-8 130 2v10H48z" fill="#f6d28a"/><path d="M113 50v100" stroke="#fff" stroke-width="6"/><path d="M30 34h166v10H30z" fill="#12a5a8"/><path d="M32 44h26c4 40-6 90-24 122zM194 44h-26c-4 40 6 90 24 122z" fill="#ff7d7f"/></g><path d="M234 130v18l16-18zM374 130v18l-16-18z" fill="#7c4a2d"/><rect x="212" y="122" width="184" height="11" rx="4" fill="#a8623a"/><rect x="212" y="122" width="184" height="4" rx="2" fill="#c98052"/><path d="M234 226v18l16-18zM374 226v18l-16-18z" fill="#7c4a2d"/><rect x="212" y="218" width="184" height="11" rx="4" fill="#a8623a"/><rect x="212" y="218" width="184" height="4" rx="2" fill="#c98052"/><g transform="translate(0 130)"><rect x="222" y="150" width="172" height="80" rx="14" fill="#a8623a"/><rect x="214" y="206" width="186" height="66" rx="10" fill="#fff"/><path d="M214 226h186v46H214z" fill="#12a5a8"/><path d="M214 226h186v10H214z" fill="#7bd6d2"/><rect x="238" y="184" width="62" height="32" rx="12" fill="#fff6e4"/><rect x="314" y="184" width="62" height="32" rx="12" fill="#fff6e4"/><path d="M222 272h10v18h-10zM380 272h10v18h-10z" fill="#7c4a2d"/></g><path d="M36 398h14v14H36zM166 398h14v14h-14z" fill="#7c4a2d"/><rect x="30" y="300" width="156" height="102" rx="8" fill="#f2b45f"/><rect x="24" y="296" width="168" height="11" rx="5" fill="#c98052"/><rect x="38" y="311" width="140" height="28" rx="6" fill="#ffe7b8"/><circle cx="80" cy="325" r="5" fill="#ff7d7f"/><circle cx="136" cy="325" r="5" fill="#ff7d7f"/><rect x="38" y="341" width="140" height="28" rx="6" fill="#ffe7b8"/><circle cx="80" cy="355" r="5" fill="#ff7d7f"/><circle cx="136" cy="355" r="5" fill="#ff7d7f"/><rect x="38" y="371" width="140" height="26" rx="6" fill="#ffe7b8"/><circle cx="80" cy="385" r="5" fill="#ff7d7f"/><circle cx="136" cy="385" r="5" fill="#ff7d7f"/><ellipse cx="130" cy="472" rx="110" ry="30" fill="#ffe4b3"/><ellipse cx="130" cy="472" rx="84" ry="21" fill="none" stroke="#ff5a5f" stroke-width="5"/></svg>
   ${st.own.map(i => `<button class="it" data-k="${i}" aria-label="${ITEMS.find(x => x[0] == i)?.[1] || ''}" style="left:${at(i)[0]}%;top:${at(i)[1]}%">${P(i)}</button>`).join('')}</div>
-  <p class="tip">${st.own.length ? 'גַּרְרִי אֶת הַדְּבָרִים לְכָל מָקוֹם בַּחֶדֶר.' : 'קְנִי דְּבָרִים לַחֶדֶר עִם הַיַּהֲלוֹמִים שֶׁלָּךְ!'}</p>
+  <p class="tip">${st.own.length ? 'גַּרְרִי אֶת הַדְּבָרִים לַמַּדָּף, לַשִּׁדָּה אוֹ לְכָל מָקוֹם בַּחֶדֶר.' : 'קְנִי דְּבָרִים לַחֶדֶר עִם הַיַּהֲלוֹמִים שֶׁלָּךְ!'}</p>
   <div class="shop">${ITEMS.map(([k, n, c]) => st.own.includes(k) ? '' : `<button class="buy ${st.gems < c ? 'poor' : ''}" data-k="${k}">${P(k)}<b>${n}</b><span>${P('diamond')}${c}</span></button>`).join('') || '<p class="tip">קָנִית הַכֹּל! אֵיזֶה חֶדֶר יָפֶה!</p>'}</div>`);
   $('#quit').onclick = home; const stage = $('.stage');
   app.querySelectorAll('.buy').forEach(b => b.onclick = () => { const it = ITEMS.find(x => x[0] == b.dataset.k); if (st.gems < it[2]) { bonk(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); $('.tip').textContent = `חֲסֵרִים לָךְ עוֹד ${it[2] - st.gems} יַהֲלוֹמִים.`; return; } st.gems -= it[2]; st.own.push(it[0]); save(); room(); fanfare(); confetti(24); });
   app.querySelectorAll('.it').forEach(b => {
     const move = (x, y) => { st.pos[b.dataset.k] = [Math.min(94, Math.max(6, x)), Math.min(94, Math.max(8, y))]; [b.style.left, b.style.top] = st.pos[b.dataset.k].map(v => v + '%'); };
-    b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('drag'); tap(); }; b.onpointermove = e => { if (!b.classList.contains('drag')) return; const r = stage.getBoundingClientRect(); move((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); }; b.onpointerup = b.onpointercancel = () => { b.classList.remove('drag'); save(); };
+    // קרוב למדף או לשידה? הדבר נעמד בדיוק עליהם
+    const rest = () => { const k = b.dataset.k, [x, y] = at(k), size = b.offsetWidth / stage.clientWidth * 400, bb = b.querySelector('svg').getBBox(), low = (bb.y + bb.height - 50) / 100 * size;
+      const t = !FLOAT.includes(k) && TOPS.find(t => x * 4 > t[0] && x * 4 < t[1] && Math.abs(y * 5.4 + low - t[2]) < 30); if (t) move(Math.min(t[1] - size / 2, Math.max(t[0] + size / 2, x * 4)) / 4, (t[2] - low) / 5.4); };
+    b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('drag'); tap(); }; b.onpointermove = e => { if (!b.classList.contains('drag')) return; const r = stage.getBoundingClientRect(); move((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); }; b.onpointerup = b.onpointercancel = () => { b.classList.remove('drag'); rest(); save(); };
     b.onkeydown = e => { const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key]; if (d) { e.preventDefault(); const q = at(b.dataset.k); move(q[0] + d[0], q[1] + d[1]); save(); } };
   });
 }
